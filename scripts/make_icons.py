@@ -26,10 +26,10 @@ CHROME_CANDIDATES = [
 
 # cores do tema claro (app/styles.css, :root)
 THEME = {
-    "--bg": "#fbf4ea",
-    "--accent": "#ef5a1f",
-    "--accent-2": "#f7b733",
-    "--accent-strong": "#c9430f",
+    "--bg": "#f2f7f1",
+    "--accent": "#1f9d55",
+    "--accent-2": "#c8e25a",
+    "--accent-strong": "#0d6b3a",
 }
 
 SIZES = [192, 512]

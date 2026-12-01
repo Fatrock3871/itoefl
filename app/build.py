@@ -966,7 +966,7 @@ html = f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>iTOEFL</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ef5a1f">
+<meta name="theme-color" content="#1f9d55">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1223,7 +1223,7 @@ for _slug, _title in LEGAL_PAGES:
 <title>{_title} · iTOEFL</title>
 <link rel="canonical" href="{SITE_URL}/{_slug}">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="theme-color" content="#ef5a1f">
+<meta name="theme-color" content="#1f9d55">
 {FONT_LINKS}
 <script>{_LEGAL_THEME_JS}</script>
 <style>
@@ -1397,7 +1397,7 @@ _landing = f'''<!DOCTYPE html>
 <meta property="og:url" content="{SITE_URL}/apresentacao">
 <link rel="canonical" href="{SITE_URL}/apresentacao">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="theme-color" content="#ef5a1f">
+<meta name="theme-color" content="#1f9d55">
 {FONT_LINKS}
 <style>
 {CSS}
@@ -1645,7 +1645,7 @@ _help_page = f"""<!DOCTYPE html>
 <meta name="description" content="Perguntas frequentes sobre conta, pagamento, reembolso, correção de redação, progresso e instalação.">
 <link rel="canonical" href="{SITE_URL}/ajuda">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="theme-color" content="#ef5a1f">
+<meta name="theme-color" content="#1f9d55">
 {FONT_LINKS}
 <script>{_LEGAL_THEME_JS}</script>
 <style>

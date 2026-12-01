@@ -1355,7 +1355,7 @@ def run():
                 theme = b.eval('({ attr: document.documentElement.getAttribute("data-theme"),'
                                ' bg: getComputedStyle(document.body).backgroundColor })')
                 check("landing_theme_follows_app_dark_choice",
-                      theme["attr"] == "dark" and theme["bg"] != "rgb(251, 244, 234)", theme)
+                      theme["attr"] == "dark" and theme["bg"] != "rgb(242, 247, 241)", theme)
                 b.eval('localStorage.setItem("toefl_theme_v1", "light")')
                 low = b.eval(CONTRAST)
                 check("landing_contrast_aa_light", not low, low)
@@ -1445,7 +1445,7 @@ def run():
 _THEME_PAGES = ["apresentacao.html", "index.html", "ajuda.html", "termos.html", "privacidade.html"]
 _THEME_PROBE = ('(function(){return {t: document.documentElement.getAttribute("data-theme"), '
                 'bg: getComputedStyle(document.body).backgroundColor};})()')
-_CREAM = "rgb(251, 244, 234)"
+_CREAM = "rgb(242, 247, 241)"  # fundo claro padrão (verde claro, --bg)
 
 
 def _theme_checks(check):

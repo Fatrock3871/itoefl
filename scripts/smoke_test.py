@@ -2708,6 +2708,62 @@ def run_browser_checks(test_js=TEST_JS, prelude="", source=None):
     return json.loads(m.group(1))
 
 
+def _css_theme_vars(css, dark):
+    """Variáveis de cor do :root (claro) ou do :root[data-theme="dark"] (sobre o claro)."""
+    def block(sel):
+        m = re.search(re.escape(sel) + r"\s*\{(.*?)\n\}", css, re.S)
+        return dict(re.findall(r"(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\b", m.group(1))) if m else {}
+    v = block(":root")
+    if dark:
+        v.update(block(':root[data-theme="dark"]'))
+    return v
+
+
+def _contrast(a, b):
+    def lum(h):
+        ch = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        ch = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def palette_checks():
+    """Paleta verde (2026-11-30): sem o laranja antigo da marca no CSS e nas páginas
+    geradas, e contraste AA dos pares principais de cada tema (texto 4,5:1,
+    texto grande e ícones 3:1)."""
+    css = (APP_DIR / "styles.css").read_text(encoding="utf-8")
+    pages = [css] + [(ARTIFACT.parent / n).read_text(encoding="utf-8")
+                     for n in ("index.html", "apresentacao.html", "ajuda.html", "termos.html", "privacidade.html")]
+    old = ("#ef5a1f", "#d4440e", "#cc4610", "#fbf4ea")
+    found = sorted({o for p in pages for o in old if o in p.lower()})
+    light, dark = _css_theme_vars(css, False), _css_theme_vars(css, True)
+    white = "#ffffff"
+    pairs = []  # (tema, rótulo, frente, fundo, mínimo)
+    for name, v in (("claro", light), ("escuro", dark)):
+        text = [("ink", "bg"), ("ink", "paper"), ("ink-2", "bg"), ("ink-2", "paper"), ("ink-2", "sand"),
+                ("accent-strong", "bg"), ("accent-strong", "paper"), ("accent-strong", "sand"),
+                ("accent-strong", "accent-wash"), ("rail-ink", "rail")]
+        for fg, bg in text:
+            pairs.append((name, f"{fg}/{bg}", v[f"--{fg}"], v[f"--{bg}"], 4.5))
+        for fg, bg in (("brand-from", "paper"), ("brand-to", "paper"), ("accent", "paper"), ("logo-deep", "paper")):
+            pairs.append((name, f"{fg}/{bg}", v[f"--{fg}"], v[f"--{bg}"], 3.0))
+    pairs.append(("claro", "branco/accent-fill", white, light["--accent-fill"], 4.5))
+    pairs.append(("claro", "branco/accent-fill-hover", white, light["--accent-fill-hover"], 4.5))
+    pairs.append(("claro", "accent-ink/accent-fill", light["--accent-ink"], light["--accent-fill"], 4.5))
+    pairs.append(("escuro", "branco/th-bg (edge)", white, dark["--edge"], 4.5))
+    pairs.append(("escuro", "accent-ink/accent", dark["--accent-ink"], dark["--accent"], 4.5))
+    for k in ("brand-rail-from", "brand-rail-to"):
+        pairs.append(("claro", f"{k}/rail", light[f"--{k}"], light["--rail"], 3.0))
+    low = [f"{t} {lbl} {_contrast(a, b):.2f}<{m}" for t, lbl, a, b, m in pairs if _contrast(a, b) < m]
+    return {
+        "no_old_orange_brand_color_in_css_and_pages": not found,
+        "no_old_orange_brand_color_in_css_and_pages__error": ", ".join(found),
+        "green_palette_main_pairs_contrast_aa": not low and len(pairs) >= 30,
+        "green_palette_main_pairs_contrast_aa__error": "; ".join(low) or f"pares={len(pairs)}",
+    }
+
+
 def main():
     print("Buildando o site...")
     build()
@@ -2740,6 +2796,7 @@ def main():
     results.update(help_and_cookie_checks())
     results.update(etapa3_text_checks())
     results.update(passage_checks())
+    results.update(palette_checks())
 
     # quarta passada: Chrome de verdade por http://127.0.0.1 (recarregar,
     # tela de celular, contraste, service worker). Ver scripts/smoke_browser.py
